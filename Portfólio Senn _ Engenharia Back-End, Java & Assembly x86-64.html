@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENN // Engenharia Back-End, Java & Assembly x86-64</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        sys: {
+                            bg: '#06030c',
+                            surface: '#0d0719',
+                            panel: '#120a24',
+                            border: '#28164d',
+                            neon: '#a855f7',
+                            magenta: '#d946ef',
+                            violet: '#7c3aed',
+                            emerald: '#10b981',
+                            cyan: '#06b6d4',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow-border': 'glowBorder 3s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        glowBorder: {
+                            '0%': { borderColor: 'rgba(168, 85, 247, 0.25)', boxShadow: '0 0 15px rgba(124, 58, 237, 0.15)' },
+                            '100%': { borderColor: 'rgba(217, 70, 239, 0.6)', boxShadow: '0 0 28px rgba(168, 85, 247, 0.35)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==========================================================================
+           ARQUITETURA CSS AVANÇADA (@layer, Custom Properties & Aceleração GPU)
+           ========================================================================== */
+        @layer base {
+            :root {
+                --neon-primary: #a855f7;
+                --neon-secondary: #d946ef;
+                --neon-cyan: #22d3ee;
+                --bg-void: #06030c;
+                --glass-bg: rgba(13, 7, 25, 0.76);
+                --grid-line: rgba(168, 85, 247, 0.06);
+            }
+
+            body {
+                background-color: var(--bg-void);
+                color: #f3e8ff;
+                overflow-x: hidden;
+                background-image: 
+                    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+                background-size: 44px 44px;
+            }
+        }
+
+        /* Scrollbar técnica */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #06030c; }
+        ::-webkit-scrollbar-thumb { background: #311863; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+
+        /* Painel Glassmorphism de Engenharia */
+        .eng-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.22);
+            box-shadow: 0 10px 35px -15px rgba(0, 0, 0, 0.85);
+        }
+
+        .eng-card {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        .eng-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(217, 70, 239, 0.55);
+            box-shadow: 0 14px 40px -12px rgba(168, 85, 247, 0.38);
+        }
+
+        /* Texto Neon de Alta Legibilidade */
+        .neon-glow-text {
+            text-shadow: 0 0 14px rgba(168, 85, 247, 0.65), 0 0 32px rgba(217, 70, 239, 0.3);
+        }
+
+        /* Cursor de Terminal */
+        .cli-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.15em;
+            background-color: #d946ef;
+            vertical-align: text-bottom;
+            animation: blinkCursor 0.9s step-end infinite;
+            box-shadow: 0 0 10px #d946ef;
+        }
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Animação de Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Pipeline Node Pulse */
+        .node-active {
+            border-color: #d946ef !important;
+            box-shadow: 0 0 22px rgba(217, 70, 239, 0.55), inset 0 0 12px rgba(168, 85, 247, 0.3) !important;
+            transform: scale(1.03);
+        }
+
+        /* Demonstração CSS GPU-Accelerated no Playground */
+        @keyframes gpuReactorSpin {
+            0% { transform: rotate(0deg) scale(1); box-shadow: 0 0 20px #a855f7, inset 0 0 12px #22d3ee; }
+            50% { transform: rotate(180deg) scale(1.08); box-shadow: 0 0 35px #d946ef, inset 0 0 18px #a855f7; }
+            100% { transform: rotate(360deg) scale(1); box-shadow: 0 0 20px #a855f7, inset 0 0 12px #22d3ee; }
+        }
+        .gpu-orb-demo {
+            animation: gpuReactorSpin 6s linear infinite;
+            will-change: transform, box-shadow;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-600 selection:text-white relative">
+
+    <!-- Canvas de Fundo: Topologia de Rede & Pacotes de Dados em Tempo Real -->
+    <canvas id="network-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-80"></canvas>
+
+    <!-- Luzes Ambientais Sutis -->
+    <div class="fixed top-[-20%] left-[-10%] w-[45vw] h-[45vw] bg-purple-800/15 rounded-full blur-[140px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-20%] right-[-10%] w-[45vw] h-[45vw] bg-fuchsia-800/15 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <!-- ==========================================================================
+         1. TELEMETRY HUD BAR & NAVEGAÇÃO FIXA
+         ========================================================================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 eng-panel border-b border-purple-500/25">
+        <!-- Faixa Superior de Telemetria de Sistema -->
+        <div class="bg-[#080411]/95 border-b border-purple-500/15 px-4 sm:px-6 py-1.5 text-[11px] font-mono text-purple-300/80">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-4 overflow-x-auto no-scrollbar">
+                    <span class="flex items-center gap-1.5 text-emerald-400 font-semibold whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        JVM 21 LTS: ONLINE
+                    </span>
+                    <span class="hidden sm:inline text-purple-500/40">|</span>
+                    <span class="whitespace-nowrap">HEAP: <strong id="hud-heap" class="text-purple-200">142MB</strong> / 512MB</span>
+                    <span class="hidden md:inline text-purple-500/40">|</span>
+                    <span class="hidden md:inline whitespace-nowrap">P99 LATENCY: <strong id="hud-latency" class="text-cyan-300">1.8ms</strong></span>
+                    <span class="hidden lg:inline text-purple-500/40">|</span>
+                    <span class="hidden lg:inline whitespace-nowrap">ARCH: <strong class="text-fuchsia-300">x86_64 SysV ABI</strong></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline text-purple-400/70">UPTIME: <span id="hud-uptime">00:00:00</span></span>
+                    <button onclick="togglePacketBoost()" id="boost-net-btn" class="px-2 py-0.5 rounded bg-purple-900/50 hover:bg-purple-700/60 border border-purple-500/30 text-[10px] text-purple-200 transition-colors">
+                        Tráfego Rede: Normal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra Principal de Navegação -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <a href="#hero" class="flex items-center gap-2.5 group">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-purple-600/30 group-hover:scale-105 transition-transform">
+                    <span class="font-mono font-bold text-white text-xs">SN</span>
+                </div>
+                <div class="leading-none">
+                    <span class="font-mono font-bold text-base tracking-tight text-white">SENN<span class="text-purple-400">.DEV</span></span>
+                    <span class="block text-[9px] font-mono text-purple-300/60 tracking-widest uppercase">Back-End &amp; Low-Level</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-xs font-mono text-purple-200/80">
+                <a href="#arquitetura" class="hover:text-fuchsia-400 transition-colors">01. Arquitetura</a>
+                <a href="#servicos" class="hover:text-fuchsia-400 transition-colors">02. Serviços &amp; Apps</a>
+                <a href="#ide" class="hover:text-fuchsia-400 transition-colors">03. IDE &amp; Códigos</a>
+                <a href="#pipeline" class="hover:text-fuchsia-400 transition-colors">04. Load Test</a>
+                <a href="#cpu-lab" class="hover:text-fuchsia-400 transition-colors">05. CPU x86-64</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <a href="#servicos" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/45 border border-purple-400/40 font-mono text-xs text-purple-100 transition-all">
+                    <span class="text-fuchsia-400">⚡</span> Meus Apps &amp; Serviços
+                </a>
+                <button id="mobile-menu-toggle" aria-label="Menu" class="md:hidden p-2 rounded-lg bg-purple-900/40 border border-purple-500/30 text-purple-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-nav" class="hidden md:hidden bg-[#0a0514] border-t border-purple-500/20 px-4 py-3 space-y-1.5 font-mono text-xs">
+            <a href="#arquitetura" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-purple-900/40 text-purple-200">01. Arquitetura &amp; Stack</a>
+            <a href="#servicos" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-purple-900/40 text-purple-200">02. Serviços, Apps &amp; Soluções</a>
+            <a href="#ide" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-purple-900/40 text-purple-200">03. IDE Multi-Linguagem (Java/ASM/CSS)</a>
+            <a href="#pipeline" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-purple-900/40 text-purple-200">04. Simulador de Carga Back-End</a>
+            <a href="#cpu-lab" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-purple-900/40 text-purple-200">05. Laboratório de Registradores x86-64</a>
+        </div>
+    </header>
+
+    <main class="relative z-10 pt-24">
+
+        <!-- ==========================================================================
+             2. HERO SECTION + TERMINAL CLI INTERATIVO AO VIVO
+             ========================================================================== -->
+        <section id="hero" class="min-h-[88vh] flex items-center py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    
+                    <!-- Coluna Esquerda: Posicionamento de Engenharia -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-purple-950/90 border border-purple-500/40 font-mono text-xs text-purple-300">
+                            <span class="text-emerald-400">●</span> CRIADO POR SENN • ENGENHARIA BACK-END
+                        </div>
+
+                        <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-white leading-[1.12]">
+                            Olá, eu sou <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-fuchsia-400 to-cyan-300 neon-glow-text">Senn</span>. Arquitetura Back-End &amp; Baixo Nível.
+                        </h1>
+
+                        <div class="h-8 flex items-center font-mono text-base sm:text-xl text-fuchsia-400 font-semibold">
+                            <span class="text-purple-400 mr-2">$</span>
+                            <span id="hero-typewriter"></span><span class="cli-cursor"></span>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-purple-200/80 leading-relaxed max-w-xl">
+                            Desenvolvedor especializado em motores back-end de alta performance em <strong class="text-white">Java (JVM)</strong>, programação direta nos registradores da CPU com <strong class="text-white">Assembly x86-64</strong> e interfaces técnicas fluidas com <strong class="text-white">CSS</strong>. Confira meus apps e serviços logo abaixo.
+                        </p>
+
+                        <!-- Badges Técnicos -->
+                        <div class="flex flex-wrap gap-2 pt-1 font-mono text-xs">
+                            <span class="px-3 py-1.5 rounded-lg bg-[#130a26] border border-purple-500/30 text-purple-200">Java 21 • Virtual Threads</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-[#130a26] border border-fuchsia-500/30 text-fuchsia-200">Assembly x86-64 • NASM</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-[#130a26] border border-cyan-500/30 text-cyan-200">APIs &amp; Automação</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-[#130a26] border border-purple-500/30 text-purple-200">CSS3 Architecture</span>
+                        </div>
+
+                        <!-- CTAs -->
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <a href="#servicos" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-mono text-xs sm:text-sm font-semibold shadow-lg shadow-purple-600/30 transition-all hover:-translate-y-0.5">
+                                Ver Meus Apps &amp; Serviços
+                            </a>
+                            <a href="#ide" class="px-6 py-3 rounded-xl eng-panel hover:bg-purple-900/40 text-purple-100 font-mono text-xs sm:text-sm font-semibold border border-purple-500/40 transition-all hover:-translate-y-0.5">
+                                Inspecionar Códigos
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita: Terminal Bash Interativo -->
+                    <div class="lg:col-span-6">
+                        <div class="eng-panel rounded-2xl border border-purple-500/40 overflow-hidden shadow-2xl shadow-purple-950/80 animate-glow-border">
+                            <!-- Barra de Título do Terminal -->
+                            <div class="bg-[#140a29] px-4 py-2.5 border-b border-purple-500/25 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+                                    <span class="ml-2 font-mono text-xs text-purple-300/80">senn@kernel-node:~</span>
+                                </div>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">SENN SHELL</span>
+                            </div>
+
+                            <!-- Área de Saída do Terminal -->
+                            <div id="cli-output" class="p-4 h-72 sm:h-80 overflow-y-auto font-mono text-xs sm:text-[13px] leading-relaxed bg-[#080412]/95 space-y-2">
+                                <div class="text-purple-400/70">[BOOT] Inicializando ambiente de engenharia de Senn v4.2.0-x86_64...</div>
+                                <div class="text-emerald-400">[OK] JVM Hotspot C2 Compiler ativo | Registradores RAX..R15 prontos.</div>
+                                <div class="text-purple-200/90">Digite um comando abaixo ou clique nos atalhos rápidos para explorar:</div>
+                                <div class="pt-1 text-fuchsia-300">
+                                    <span class="text-purple-400">$</span> whoami
+                                </div>
+                                <div class="pl-3 text-purple-100/90 border-l-2 border-purple-500/40">
+                                    <span class="text-white font-bold">Senn</span> — Engenheiro de Software <span class="text-fuchsia-400 font-semibold">Back-End &amp; Sistemas</span>.<br>
+                                    Criador de APIs escaláveis, sistemas em <span class="text-cyan-300">Java</span>, rotinas de baixo nível em <span class="text-emerald-300">Assembly</span> e dashboards técnicos em <span class="text-purple-300">CSS</span>.
+                                </div>
+                            </div>
+
+                            <!-- Botões de Comandos Rápidos -->
+                            <div class="bg-[#100721] px-3 py-2 border-t border-purple-500/20 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                                <span class="text-purple-400/70 mr-1">Comandos:</span>
+                                <button onclick="runCliCommand('servicos')" class="px-2 py-1 rounded bg-fuchsia-900/50 hover:bg-fuchsia-700/60 text-fuchsia-200 border border-fuchsia-500/30 transition-colors">servicos</button>
+                                <button onclick="runCliCommand('stack --verbose')" class="px-2 py-1 rounded bg-purple-900/50 hover:bg-purple-700/60 text-purple-200 border border-purple-500/30 transition-colors">stack --verbose</button>
+                                <button onclick="runCliCommand('bench --run')" class="px-2 py-1 rounded bg-purple-900/50 hover:bg-purple-700/60 text-cyan-200 border border-cyan-500/30 transition-colors">bench --run</button>
+                                <button onclick="runCliCommand('clear')" class="px-2 py-1 rounded bg-rose-950/50 hover:bg-rose-900/60 text-rose-200 border border-rose-500/30 transition-colors">clear</button>
+                            </div>
+
+                            <!-- Input de Comando Real -->
+                            <form id="cli-form" class="bg-[#0b0518] px-4 py-2.5 border-t border-purple-500/25 flex items-center gap-2 font-mono text-xs">
+                                <span class="text-fuchsia-400 font-bold">senn@sys:~$</span>
+                                <input id="cli-input" type="text" autocomplete="off" placeholder="Digite 'help', 'servicos', 'stack' ou 'bench'..." class="bg-transparent border-none outline-none text-white flex-1 placeholder-purple-400/40">
+                                <button type="submit" class="text-purple-400 hover:text-fuchsia-400 font-semibold">ENTER ↵</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             3. ARQUITETURA & STACK DE ENGENHARIA (BACK-END, ASSEMBLY & CSS)
+             ========================================================================== -->
+        <section id="arquitetura" class="py-20 reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-400 font-semibold">// 01. Domínio Técnico</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">Engenharia do Hardware à Interface</h2>
+                    </div>
+                    <p class="text-sm text-purple-200/75 max-w-md">
+                        Visão completa de como os dados trafegam: desde os ciclos de clock e registradores da CPU até serviços concorrentes e painéis de telemetria.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Pilar 1: Java & Arquitetura Back-End -->
+                    <div class="eng-card eng-panel rounded-2xl p-6 sm:p-7 border border-purple-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-12 h-12 rounded-xl bg-purple-600/20 border border-purple-400/30 flex items-center justify-center font-mono font-bold text-purple-300 text-lg">
+                                    JVM
+                                </div>
+                                <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-purple-950 text-purple-300 border border-purple-500/25">CORE BACK-END</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">Java &amp; Sistemas Concorrentes</h3>
+                            <p class="text-sm text-purple-200/80 leading-relaxed mb-5">
+                                Desenvolvimento de serviços back-end escaláveis e tolerantes a falhas. Domínio de <strong class="text-white">Virtual Threads (Project Loom)</strong>, programação assíncrona, estruturas lock-free, alocação de memória off-heap (<code class="text-fuchsia-300">ByteBuffer</code>) e ajuste fino de Garbage Collector (G1/ZGC).
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-4 border-t border-purple-500/20">
+                            <div class="flex justify-between text-xs font-mono text-purple-300/80">
+                                <span>Concorrência &amp; Multithreading</span>
+                                <span class="text-emerald-400">Alta Vazão</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-purple-200 border border-purple-500/20">Java 21+</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-purple-200 border border-purple-500/20">Spring Boot</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-purple-200 border border-purple-500/20">CompletableFuture</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-purple-200 border border-purple-500/20">REST / gRPC</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilar 2: Assembly x86-64 & Baixo Nível -->
+                    <div class="eng-card eng-panel rounded-2xl p-6 sm:p-7 border border-fuchsia-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-12 h-12 rounded-xl bg-fuchsia-600/20 border border-fuchsia-400/30 flex items-center justify-center font-mono font-bold text-fuchsia-300 text-lg">
+                                    ASM
+                                </div>
+                                <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-fuchsia-950/70 text-fuchsia-300 border border-fuchsia-500/25">LOW-LEVEL / CPU</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">Assembly x86-64 &amp; Otimização</h3>
+                            <p class="text-sm text-purple-200/80 leading-relaxed mb-5">
+                                Programação próxima ao metal para entender cada instrução executada pelo processador. Manipulação direta de registradores de 64 bits (<code class="text-cyan-300">RAX, RBX, RCX, RDX</code>), gerenciamento manual de Stack Frame, operações bitwise de alta velocidade e chamadas diretas ao kernel Linux via <code class="text-emerald-300">syscall</code>.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-4 border-t border-purple-500/20">
+                            <div class="flex justify-between text-xs font-mono text-purple-300/80">
+                                <span>Controle de Memória &amp; Ciclos</span>
+                                <span class="text-cyan-400">Zero Overhead</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-fuchsia-200 border border-fuchsia-500/20">NASM x86-64</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-fuchsia-200 border border-fuchsia-500/20">Syscalls Linux</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-fuchsia-200 border border-fuchsia-500/20">Bitwise Ops</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-fuchsia-200 border border-fuchsia-500/20">Stack &amp; Heap</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilar 3: CSS Arquitetural & Telemetria Visual -->
+                    <div class="eng-card eng-panel rounded-2xl p-6 sm:p-7 border border-cyan-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-12 h-12 rounded-xl bg-cyan-600/20 border border-cyan-400/30 flex items-center justify-center font-mono font-bold text-cyan-300 text-lg">
+                                    CSS
+                                </div>
+                                <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-500/25">UI &amp; TELEMETRY</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">CSS Moderno &amp; Dashboards</h3>
+                            <p class="text-sm text-purple-200/80 leading-relaxed mb-5">
+                                Domínio de CSS estruturado para construir painéis de monitoramento, ferramentas internas e interfaces técnicas sem dependência pesada. Uso de <code class="text-purple-300">@layer</code>, Custom Properties dinâmicas, CSS Grid complexo e animações compostas na GPU (<code class="text-cyan-300">transform/opacity</code>) a 60 FPS.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-4 border-t border-purple-500/20">
+                            <div class="flex justify-between text-xs font-mono text-purple-300/80">
+                                <span>Renderização &amp; Responsividade</span>
+                                <span class="text-purple-300">60 FPS GPU</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-cyan-200 border border-cyan-500/20">CSS Grid / Subgrid</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-cyan-200 border border-cyan-500/20">@layer &amp; Vars</span>
+                                <span class="px-2.5 py-1 rounded bg-[#090412] text-cyan-200 border border-cyan-500/20">GPU Keyframes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             3.5. VITRINE DE SERVIÇOS & APPS DE SENN (LINK DA BIO)
+             ========================================================================== -->
+        <section id="servicos" class="py-20 reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="font-mono text-xs uppercase tracking-widest text-emerald-400 font-semibold">// 02. Portfólio Comercial &amp; Soluções</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">Apps &amp; Serviços por Senn</h2>
+                    </div>
+                    <p class="text-sm text-purple-200/75 max-w-md">
+                        Veio pelo link da bio? Conheça os sistemas, APIs e aplicativos sob medida que eu desenvolvo e mantenho em produção.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- App / Serviço 1 -->
+                    <div class="eng-card eng-panel rounded-2xl p-6 border border-purple-500/35 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute top-0 right-0 px-3 py-1 bg-emerald-500/20 border-b border-l border-emerald-500/30 rounded-bl-xl font-mono text-[10px] text-emerald-300 font-semibold">
+                            APP EM PRODUÇÃO
+                        </div>
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-purple-600/25 border border-purple-400/40 flex items-center justify-center font-mono font-bold text-purple-200 mb-4">
+                                API
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">APIs &amp; Microsserviços Java</h3>
+                            <p class="text-sm text-purple-200/75 leading-relaxed mb-4">
+                                Criação de back-ends completos, autenticação segura (JWT/OAuth2), integração com gateways de pagamento, bancos de dados e alta escalabilidade.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[10px] mb-6">
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-purple-300 border border-purple-500/20">Spring Boot</span>
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-purple-300 border border-purple-500/20">PostgreSQL / Redis</span>
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-purple-300 border border-purple-500/20">Docker</span>
+                            </div>
+                        </div>
+                        <button onclick="solicitarServico('APIs & Microsserviços Java')" class="w-full py-2.5 px-4 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/40 font-mono text-xs font-semibold text-white transition-all flex items-center justify-center gap-2">
+                            <span>Solicitar Orçamento</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    <!-- App / Serviço 2 -->
+                    <div class="eng-card eng-panel rounded-2xl p-6 border border-fuchsia-500/35 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute top-0 right-0 px-3 py-1 bg-fuchsia-500/20 border-b border-l border-fuchsia-500/30 rounded-bl-xl font-mono text-[10px] text-fuchsia-300 font-semibold">
+                            BOTS &amp; AUTOMAÇÃO
+                        </div>
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-fuchsia-600/25 border border-fuchsia-400/40 flex items-center justify-center font-mono font-bold text-fuchsia-200 mb-4">
+                                BOT
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Bots, Webhooks &amp; Integrações</h3>
+                            <p class="text-sm text-purple-200/75 leading-relaxed mb-4">
+                                Automação de fluxos empresariais, bots inteligentes para Discord/Telegram/WhatsApp, scrapers de dados e integração entre plataformas via Webhooks.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[10px] mb-6">
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-fuchsia-300 border border-fuchsia-500/20">Java Workers</span>
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-fuchsia-300 border border-fuchsia-500/20">WebSockets</span>
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-fuchsia-300 border border-fuchsia-500/20">REST / JSON</span>
+                            </div>
+                        </div>
+                        <button onclick="solicitarServico('Bots, Webhooks & Integrações')" class="w-full py-2.5 px-4 rounded-xl bg-fuchsia-600/30 hover:bg-fuchsia-600/50 border border-fuchsia-400/40 font-mono text-xs font-semibold text-white transition-all flex items-center justify-center gap-2">
+                            <span>Encomendar Automação</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    <!-- App / Serviço 3 -->
+                    <div class="eng-card eng-panel rounded-2xl p-6 border border-cyan-500/35 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute top-0 right-0 px-3 py-1 bg-cyan-500/20 border-b border-l border-cyan-500/30 rounded-bl-xl font-mono text-[10px] text-cyan-300 font-semibold">
+                            SISTEMAS SOB MEDIDA
+                        </div>
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-cyan-600/25 border border-cyan-400/40 flex items-center justify-center font-mono font-bold text-cyan-200 mb-4">
+                                SYS
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Painéis Web &amp; Otimização</h3>
+                            <p class="text-sm text-purple-200/75 leading-relaxed mb-4">
+                                Desenvolvimento de dashboards administrativos modernos, landing pages técnicas em neon e otimização de performance em código crítico ou baixo nível.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[10px] mb-6">
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-cyan-300 border border-cyan-500/20">CSS3 / UI</span>
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-cyan-300 border border-cyan-500/20">x86-64 Tuning</span>
+                                <span class="px-2 py-0.5 rounded bg-[#080411] text-cyan-300 border border-cyan-500/20">Full-Stack</span>
+                            </div>
+                        </div>
+                        <button onclick="solicitarServico('Painéis Web & Otimização')" class="w-full py-2.5 px-4 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-400/40 font-mono text-xs font-semibold text-white transition-all flex items-center justify-center gap-2">
+                            <span>Falar com Senn</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             4. IDE INTERATIVA MULTI-ARQUIVOS + CONSOLE DE EXECUÇÃO REALISTA
+             ========================================================================== -->
+        <section id="ide" class="py-20 reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-400 font-semibold">// 03. Código Fonte &amp; Runtime</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">IDE &amp; Simulador de Execução</h2>
+                    </div>
+                    <p class="text-sm text-purple-200/75 max-w-lg">
+                        Explore implementações criadas por <strong class="text-white">Senn</strong> em <strong class="text-white">Java 21</strong>, <strong class="text-white">Assembly x86-64</strong> e <strong class="text-white">CSS</strong>. Clique em <span class="text-emerald-400 font-mono font-semibold">"▶ Executar Código"</span> para rodar a simulação.
+                    </p>
+                </div>
+
+                <!-- Container Principal da IDE -->
+                <div class="eng-panel rounded-2xl border border-purple-500/40 overflow-hidden shadow-2xl">
+                    <!-- Barra Superior da IDE -->
+                    <div class="bg-[#130926] px-4 py-2.5 border-b border-purple-500/25 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+                            <span class="ml-2 font-mono text-xs text-purple-300/80 hidden sm:inline">senn-workspace/core-engine — IntelliJ / Vim Mode</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="copyIdeCode()" class="px-3 py-1.5 rounded-lg bg-purple-900/50 hover:bg-purple-800/70 border border-purple-500/30 font-mono text-xs text-purple-200 transition-all active:scale-95">
+                                Copiar Código
+                            </button>
+                            <button onclick="executeIdeFile()" id="run-code-btn" class="px-4 py-1.5 rounded-lg bg-emerald-600/85 hover:bg-emerald-500 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-900/40 flex items-center gap-1.5 transition-all active:scale-95">
+                                <span>▶</span> Executar Código
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Corpo da IDE: Explorer Lateral + Editor + Console de Saída -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12">
+                        
+                        <!-- Sidebar Explorador de Arquivos (3 cols) -->
+                        <div class="lg:col-span-3 bg-[#0a0514] border-b lg:border-b-0 lg:border-r border-purple-500/20 p-3 font-mono text-xs">
+                            <div class="text-[10px] uppercase tracking-wider text-purple-400/60 px-2 mb-2 font-semibold">Project Explorer</div>
+                            <div class="space-y-1">
+                                <button onclick="selectIdeFile('javaEngine')" id="file-btn-javaEngine" class="ide-file-btn w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between bg-purple-600/25 text-white border border-purple-500/40">
+                                    <span class="flex items-center gap-2 truncate">
+                                        <span class="text-amber-400 font-bold">J</span> OrderProcessor.java
+                                    </span>
+                                    <span class="text-[10px] text-purple-300/70">2.4KB</span>
+                                </button>
+
+                                <button onclick="selectIdeFile('asmHash')" id="file-btn-asmHash" class="ide-file-btn w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between text-purple-300/70 hover:bg-purple-900/30 hover:text-white transition-colors">
+                                    <span class="flex items-center gap-2 truncate">
+                                        <span class="text-fuchsia-400 font-bold">⚙</span> fnv1a_hash.asm
+                                    </span>
+                                    <span class="text-[10px] text-purple-300/50">1.8KB</span>
+                                </button>
+
+                                <button onclick="selectIdeFile('javaArena')" id="file-btn-javaArena" class="ide-file-btn w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between text-purple-300/70 hover:bg-purple-900/30 hover:text-white transition-colors">
+                                    <span class="flex items-center gap-2 truncate">
+                                        <span class="text-amber-400 font-bold">J</span> OffHeapArena.java
+                                    </span>
+                                    <span class="text-[10px] text-purple-300/50">2.1KB</span>
+                                </button>
+
+                                <button onclick="selectIdeFile('cssGrid')" id="file-btn-cssGrid" class="ide-file-btn w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between text-purple-300/70 hover:bg-purple-900/30 hover:text-white transition-colors">
+                                    <span class="flex items-center gap-2 truncate">
+                                        <span class="text-cyan-400 font-bold">#</span> telemetry_ui.css
+                                    </span>
+                                    <span class="text-[10px] text-purple-300/50">1.5KB</span>
+                                </button>
+                            </div>
+
+                            <!-- Resumo Técnico do Arquivo Selecionado -->
+                            <div class="mt-5 p-3 rounded-xl bg-[#110822] border border-purple-500/20 space-y-2">
+                                <div class="text-[10px] uppercase text-fuchsia-400 font-semibold">Análise Estática</div>
+                                <p id="ide-file-desc" class="text-[11px] text-purple-200/75 leading-relaxed font-sans">
+                                    Processador assíncrono usando Virtual Threads do Java 21, Semáforo de backpressure e operações atômicas lock-free.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Editor de Código Central (5 cols) -->
+                        <div class="lg:col-span-5 bg-[#07030e] border-b lg:border-b-0 lg:border-r border-purple-500/20 flex flex-col">
+                            <div class="px-4 py-2 bg-[#0e071c] border-b border-purple-500/15 flex items-center justify-between font-mono text-[11px] text-purple-300/70">
+                                <span id="ide-active-filename">src/main/java/core/OrderProcessor.java</span>
+                                <span id="ide-active-standard">Java 21 LTS</span>
+                            </div>
+                            <div class="p-4 overflow-x-auto max-h-[430px] overflow-y-auto font-mono text-xs leading-relaxed flex">
+                                <div id="ide-lines" class="select-none pr-3 text-right text-purple-500/35 border-r border-purple-500/15 mr-3"></div>
+                                <pre id="ide-code-content" class="text-purple-100 whitespace-pre flex-1"></pre>
+                            </div>
+                        </div>
+
+                        <!-- Console de Saída / Runtime Inspector (4 cols) -->
+                        <div class="lg:col-span-4 bg-[#090413] flex flex-col justify-between">
+                            <div>
+                                <div class="px-4 py-2 bg-[#110824] border-b border-purple-500/20 flex items-center justify-between font-mono text-[11px]">
+                                    <span class="text-emerald-400 font-semibold">CONSOLE / RUNTIME OUTPUT</span>
+                                    <span id="runtime-exec-time" class="text-purple-300/60">Pronto</span>
+                                </div>
+                                <div id="ide-console-output" class="p-4 font-mono text-xs leading-relaxed space-y-2 max-h-[340px] overflow-y-auto">
+                                    <div class="text-purple-300/70">// Clique em "▶ Executar Código" acima para compilar e simular a execução deste módulo.</div>
+                                </div>
+                            </div>
+
+                            <!-- Palco Visual Extra (aparece dinamicamente para CSS ou Heap) -->
+                            <div id="ide-visual-widget" class="p-4 border-t border-purple-500/20 bg-[#0d061a] flex items-center justify-between">
+                                <div class="text-[11px] font-mono text-purple-300/80">
+                                    Status da JVM / CPU: <span id="ide-widget-status" class="text-emerald-400 font-semibold">IDLE</span>
+                                </div>
+                                <div id="ide-css-orb" class="hidden w-10 h-10 rounded-lg bg-gradient-to-tr from-purple-600 to-cyan-400 gpu-orb-demo"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             5. SIMULADOR INTERATIVO DE PIPELINE BACK-END & LOAD TEST
+             ========================================================================== -->
+        <section id="pipeline" class="py-20 reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="eng-panel rounded-3xl p-6 sm:p-10 border border-purple-500/30">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10">
+                        <div>
+                            <span class="font-mono text-xs uppercase tracking-widest text-cyan-400 font-semibold">// 04. Arquitetura Distribuída ao Vivo</span>
+                            <h2 class="text-2xl sm:text-4xl font-bold text-white mt-1">Simulador de Pipeline &amp; Load Test</h2>
+                            <p class="text-sm text-purple-200/75 mt-2 max-w-2xl">
+                                Dispare rajadas de requisições HTTP/gRPC e observe o fluxo entre <strong class="text-white">API Gateway</strong>, <strong class="text-white">Rate Limiter</strong>, <strong class="text-white">Java Virtual Thread Pool</strong>, <strong class="text-white">Cache Off-Heap</strong> e <strong class="text-white">Persistência</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Controles do Load Test -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <div class="px-4 py-2 rounded-xl bg-[#090412] border border-purple-500/25 font-mono text-xs">
+                                <label for="rps-slider" class="block text-purple-300/70 text-[10px]">CARGA (REQ/SEG): <strong id="rps-val" class="text-fuchsia-400">2.500</strong></label>
+                                <input id="rps-slider" type="range" min="500" max="10000" step="500" value="2500" class="w-36 accent-purple-500 cursor-pointer mt-1">
+                            </div>
+                            <button onclick="triggerLoadTestBurst()" id="burst-btn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-mono text-xs font-bold shadow-lg shadow-purple-700/30 transition-all active:scale-95">
+                                ⚡ Disparar Rajada de Requisições
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Topologia Visual dos Nós Back-End -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center mb-8">
+                        <!-- Nó 1 -->
+                        <div id="pipe-node-1" class="p-4 rounded-2xl bg-[#0a0514] border border-purple-500/30 transition-all duration-300">
+                            <div class="flex items-center justify-between font-mono text-[10px] text-purple-400 mb-1">
+                                <span>INGRESS</span>
+                                <span>TLS 1.3</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">API Gateway</h3>
+                            <p class="text-[11px] text-purple-200/65 mt-1 font-mono">Roteamento &amp; JWT Auth</p>
+                        </div>
+
+                        <!-- Nó 2 -->
+                        <div id="pipe-node-2" class="p-4 rounded-2xl bg-[#0a0514] border border-purple-500/30 transition-all duration-300">
+                            <div class="flex items-center justify-between font-mono text-[10px] text-fuchsia-400 mb-1">
+                                <span>PROTECTION</span>
+                                <span>TOKEN BUCKET</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">Rate Limiter</h3>
+                            <p class="text-[11px] text-purple-200/65 mt-1 font-mono">Backpressure Control</p>
+                        </div>
+
+                        <!-- Nó 3 -->
+                        <div id="pipe-node-3" class="p-4 rounded-2xl bg-[#0a0514] border border-purple-500/30 transition-all duration-300">
+                            <div class="flex items-center justify-between font-mono text-[10px] text-amber-400 mb-1">
+                                <span>COMPUTE</span>
+                                <span>JAVA 21</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">Worker Pool</h3>
+                            <p class="text-[11px] text-purple-200/65 mt-1 font-mono">Virtual Threads Executor</p>
+                        </div>
+
+                        <!-- Nó 4 -->
+                        <div id="pipe-node-4" class="p-4 rounded-2xl bg-[#0a0514] border border-purple-500/30 transition-all duration-300">
+                            <div class="flex items-center justify-between font-mono text-[10px] text-cyan-400 mb-1">
+                                <span>FAST STORE</span>
+                                <span>OFF-HEAP</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">In-Memory Cache</h3>
+                            <p class="text-[11px] text-purple-200/65 mt-1 font-mono">FNV-1a Hash Lookup</p>
+                        </div>
+
+                        <!-- Nó 5 -->
+                        <div id="pipe-node-5" class="p-4 rounded-2xl bg-[#0a0514] border border-purple-500/30 transition-all duration-300 sm:col-span-2 lg:col-span-1">
+                            <div class="flex items-center justify-between font-mono text-[10px] text-emerald-400 mb-1">
+                                <span>STORAGE</span>
+                                <span>ACID / WAL</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm">Cluster DB</h3>
+                            <p class="text-[11px] text-purple-200/65 mt-1 font-mono">Write-Ahead Log Sync</p>
+                        </div>
+                    </div>
+
+                    <!-- Métricas em Tempo Real do Load Test -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-purple-500/20 font-mono">
+                        <div class="p-3.5 rounded-xl bg-[#080411] border border-purple-500/20">
+                            <span class="text-[10px] text-purple-400/70 block">REQUISIÇÕES PROCESSADAS</span>
+                            <strong id="metric-total-req" class="text-lg sm:text-xl text-white">128.450</strong>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#080411] border border-purple-500/20">
+                            <span class="text-[10px] text-purple-400/70 block">CACHE HIT RATIO</span>
+                            <strong id="metric-cache-hit" class="text-lg sm:text-xl text-cyan-400">94.8%</strong>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#080411] border border-purple-500/20">
+                            <span class="text-[10px] text-purple-400/70 block">LATÊNCIA MÉDIA (P95)</span>
+                            <strong id="metric-p95" class="text-lg sm:text-xl text-emerald-400">2.1 ms</strong>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#080411] border border-purple-500/20">
+                            <span class="text-[10px] text-purple-400/70 block">STATUS DO CIRCUIT BREAKER</span>
+                            <strong id="metric-cb" class="text-lg sm:text-xl text-fuchsia-400">CLOSED (OK)</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             6. LABORATÓRIO INTERATIVO DE REGISTRADORES x86-64 (ASSEMBLY PLAYGROUND)
+             ========================================================================== -->
+        <section id="cpu-lab" class="py-20 reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-400 font-semibold">// 05. Baixo Nível &amp; Arquitetura de Computadores</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">Simulador de Registradores x86-64</h2>
+                    </div>
+                    <p class="text-sm text-purple-200/75 max-w-md">
+                        Execute instruções reais de Assembly (<code class="text-fuchsia-300">ADD</code>, <code class="text-fuchsia-300">XOR</code>, <code class="text-fuchsia-300">SHL</code>, <code class="text-fuchsia-300">IMUL</code>) e observe os valores em Hexadecimal, Decimal, Binário e Flags da CPU (<code class="text-cyan-300">RFLAGS</code>).
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Painel de Instruções (5 cols) -->
+                    <div class="lg:col-span-5 eng-panel rounded-2xl p-6 border border-purple-500/30 space-y-5">
+                        <div class="font-mono text-xs text-purple-300 font-semibold border-b border-purple-500/20 pb-2">
+                            UNIDADE LÓGICA E ARITMÉTICA (ALU)
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 font-mono text-xs">
+                            <div>
+                                <label class="block text-purple-300/70 mb-1">Operando 1 (RAX)</label>
+                                <input id="asm-op1" type="number" value="42" min="0" max="65535" class="w-full px-3 py-2 rounded-lg bg-[#080411] border border-purple-500/35 text-white outline-none focus:border-fuchsia-400">
+                            </div>
+                            <div>
+                                <label class="block text-purple-300/70 mb-1">Operando 2 (RBX)</label>
+                                <input id="asm-op2" type="number" value="13" min="0" max="65535" class="w-full px-3 py-2 rounded-lg bg-[#080411] border border-purple-500/35 text-white outline-none focus:border-fuchsia-400">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-mono text-xs text-purple-300/70 mb-2">Instrução Assembly (Sintaxe Intel)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+                                <button onclick="execCpuInstruction('ADD')" class="py-2.5 px-2 rounded-lg bg-purple-900/50 hover:bg-purple-600/60 border border-purple-500/35 text-white font-semibold transition-all">ADD</button>
+                                <button onclick="execCpuInstruction('XOR')" class="py-2.5 px-2 rounded-lg bg-fuchsia-900/50 hover:bg-fuchsia-600/60 border border-fuchsia-500/35 text-white font-semibold transition-all">XOR</button>
+                                <button onclick="execCpuInstruction('SHL')" class="py-2.5 px-2 rounded-lg bg-cyan-900/50 hover:bg-cyan-600/60 border border-cyan-500/35 text-white font-semibold transition-all">SHL</button>
+                                <button onclick="execCpuInstruction('IMUL')" class="py-2.5 px-2 rounded-lg bg-emerald-900/50 hover:bg-emerald-600/60 border border-emerald-500/35 text-white font-semibold transition-all">IMUL</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-[#07030e] border border-purple-500/20 font-mono text-xs space-y-1">
+                            <div class="text-[10px] text-purple-400/60">ÚLTIMA INSTRUÇÃO EXECUTADA:</div>
+                            <div id="asm-last-inst" class="text-fuchsia-300 font-semibold">MOV RAX, 42 ; Carrega acumulador</div>
+                            <div id="asm-inst-explain" class="text-[11px] text-purple-200/70 font-sans pt-1">
+                                Clique em uma instrução acima para operar diretamente sobre os registradores RAX e RBX.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estado dos Registradores & RFLAGS (7 cols) -->
+                    <div class="lg:col-span-7 eng-panel rounded-2xl p-6 border border-purple-500/30 flex flex-col justify-between font-mono">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-purple-500/20 pb-2 mb-4 text-xs">
+                                <span class="text-purple-300 font-semibold">REGISTRADORES DE PROPÓSITO GERAL (64-BIT)</span>
+                                <span class="text-emerald-400 text-[11px]">ENDIANNESS: LITTLE-ENDIAN</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <!-- RAX -->
+                                <div class="p-3 rounded-xl bg-[#080411] border border-fuchsia-500/35">
+                                    <div class="flex justify-between text-[11px] text-fuchsia-400 font-bold mb-1">
+                                        <span>RAX (Accumulator)</span>
+                                        <span id="reg-rax-dec">DEC: 42</span>
+                                    </div>
+                                    <div id="reg-rax-hex" class="text-sm text-white font-bold">0x000000000000002A</div>
+                                    <div id="reg-rax-bin" class="text-[10px] text-purple-300/60 mt-1">BIN: 00000000 00101010</div>
+                                </div>
+
+                                <!-- RBX -->
+                                <div class="p-3 rounded-xl bg-[#080411] border border-purple-500/25">
+                                    <div class="flex justify-between text-[11px] text-purple-300 font-bold mb-1">
+                                        <span>RBX (Base Register)</span>
+                                        <span id="reg-rbx-dec">DEC: 13</span>
+                                    </div>
+                                    <div id="reg-rbx-hex" class="text-sm text-white font-bold">0x000000000000000D</div>
+                                    <div id="reg-rbx-bin" class="text-[10px] text-purple-300/60 mt-1">BIN: 00000000 00001101</div>
+                                </div>
+
+                                <!-- RCX -->
+                                <div class="p-3 rounded-xl bg-[#080411] border border-purple-500/25">
+                                    <div class="flex justify-between text-[11px] text-cyan-300 font-bold mb-1">
+                                        <span>RCX (Counter)</span>
+                                        <span id="reg-rcx-dec">OPS: 1</span>
+                                    </div>
+                                    <div id="reg-rcx-hex" class="text-sm text-white font-bold">0x0000000000000001</div>
+                                    <div class="text-[10px] text-purple-300/60 mt-1">Ciclos de Clock Simulados</div>
+                                </div>
+
+                                <!-- RSP -->
+                                <div class="p-3 rounded-xl bg-[#080411] border border-purple-500/25">
+                                    <div class="flex justify-between text-[11px] text-emerald-300 font-bold mb-1">
+                                        <span>RSP (Stack Pointer)</span>
+                                        <span>ALIGN: 16B</span>
+                                    </div>
+                                    <div class="text-sm text-white font-bold">0x00007FFFFFFFE4A0</div>
+                                    <div class="text-[10px] text-purple-300/60 mt-1">Topo da Pilha de Execução</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Flags do Processador -->
+                        <div class="mt-5 pt-4 border-t border-purple-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="text-purple-300/70">RFLAGS:</span>
+                            <div class="flex gap-2">
+                                <span id="flag-zf" class="px-2.5 py-1 rounded bg-[#080411] border border-purple-500/30 text-purple-300">ZF=0 (Zero)</span>
+                                <span id="flag-pf" class="px-2.5 py-1 rounded bg-[#080411] border border-purple-500/30 text-purple-300">PF=1 (Parity)</span>
+                                <span id="flag-cf" class="px-2.5 py-1 rounded bg-[#080411] border border-purple-500/30 text-purple-300">CF=0 (Carry)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             7. PROJETOS DE ENGENHARIA & BENCHMARKS
+             ========================================================================== -->
+        <section id="projetos" class="py-20 reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="mb-12">
+                    <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-400 font-semibold">// 06. Sistemas &amp; Arquiteturas</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">Projetos &amp; Estudos de Caso</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Projeto 1 -->
+                    <article class="eng-card eng-panel rounded-2xl p-6 border border-purple-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs mb-4">
+                                <span class="text-emerald-400 font-semibold">● HIGH-THROUGHPUT</span>
+                                <span class="text-purple-300/60">JAVA 21 + NETTY</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Motor de Processamento Assíncrono de Eventos</h3>
+                            <p class="text-sm text-purple-200/75 leading-relaxed mb-4">
+                                Pipeline orientado a eventos construído com Virtual Threads e filas ring-buffer sem bloqueio para ingestão de milhares de requisições por segundo com latência previsível.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-purple-500/20 space-y-2 font-mono text-xs">
+                            <div class="flex justify-between text-purple-200">
+                                <span>Vazão sustentada:</span>
+                                <span class="text-fuchsia-400 font-bold">~45.000 req/s</span>
+                            </div>
+                            <div class="flex justify-between text-purple-200">
+                                <span>Alocação GC:</span>
+                                <span class="text-cyan-400 font-bold">Zero-Copy / Off-Heap</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Projeto 2 -->
+                    <article class="eng-card eng-panel rounded-2xl p-6 border border-purple-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs mb-4">
+                                <span class="text-fuchsia-400 font-semibold">● KERNEL / BARE-METAL</span>
+                                <span class="text-purple-300/60">ASSEMBLY x86-64</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Biblioteca de Hashing &amp; Serialização Binária</h3>
+                            <p class="text-sm text-purple-200/75 leading-relaxed mb-4">
+                                Rotinas escritas em NASM x86-64 utilizando registradores de 64 bits e chamadas diretas de sistema Linux para validação de integridade de pacotes em tempo sub-microssegundo.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-purple-500/20 space-y-2 font-mono text-xs">
+                            <div class="flex justify-between text-purple-200">
+                                <span>Binário compilado:</span>
+                                <span class="text-fuchsia-400 font-bold">4.2 KB (Static ELF)</span>
+                            </div>
+                            <div class="flex justify-between text-purple-200">
+                                <span>Dependências externas:</span>
+                                <span class="text-emerald-400 font-bold">0 (Syscall pura)</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Projeto 3 -->
+                    <article class="eng-card eng-panel rounded-2xl p-6 border border-purple-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs mb-4">
+                                <span class="text-cyan-400 font-semibold">● OBSERVABILITY UI</span>
+                                <span class="text-purple-300/60">CSS3 + TELEMETRY</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">Painel de Observabilidade &amp; Telemetria de Rede</h3>
+                            <p class="text-sm text-purple-200/75 leading-relaxed mb-4">
+                                Interface técnica leve desenvolvida com arquitetura CSS modular (<code class="text-purple-300">@layer</code>, Grid e animações na GPU) para monitoramento ao vivo de métricas da JVM e status de microsserviços.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-purple-500/20 space-y-2 font-mono text-xs">
+                            <div class="flex justify-between text-purple-200">
+                                <span>Framerate de render:</span>
+                                <span class="text-cyan-400 font-bold">60 FPS constantes</span>
+                            </div>
+                            <div class="flex justify-between text-purple-200">
+                                <span>Overhead de layout:</span>
+                                <span class="text-emerald-400 font-bold">&lt; 0.4ms / frame</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================================================
+         8. RODAPÉ TÉCNICO
+         ========================================================================== -->
+    <footer class="relative z-10 border-t border-purple-500/25 bg-[#05020a]/95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-left font-mono">
+                <div class="text-white font-bold text-base">
+                    SENN<span class="text-purple-400">.DEV</span> <span class="text-xs text-purple-400/60 font-normal">// Criado por Senn</span>
+                </div>
+                <p class="text-xs text-purple-200/60 mt-1 font-sans">
+                    Desenvolvido por <strong class="text-purple-200">Senn</strong> — Arquitetura Back-End em Java, Programação de Baixo Nível em Assembly x86-64 e Interfaces Técnicas em CSS.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
+                <button onclick="copyContactInfo('github.com/senn-dev')" class="px-3.5 py-2 rounded-xl eng-panel hover:border-purple-400 text-purple-200 hover:text-white transition-all">
+                    GitHub (@senn-dev) ↗
+                </button>
+                <button onclick="copyContactInfo('discord: senn.dev')" class="px-3.5 py-2 rounded-xl eng-panel hover:border-purple-400 text-purple-200 hover:text-white transition-all">
+                    Discord (senn.dev) ↗
+                </button>
+                <button onclick="copyContactInfo('contato@senndev.io')" class="px-3.5 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/40 text-white transition-all">
+                    Copiar E-mail
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification (Sem alert) -->
+    <div id="sys-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="eng-panel px-4 py-3 rounded-xl border border-fuchsia-500/50 shadow-xl flex items-center gap-2.5 font-mono text-xs text-white">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="sys-toast-msg">Operação concluída.</span>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS DE SIMULAÇÃO, CANVAS, IDE E REGISTRADORES
+         ========================================================================== -->
+    <script>
+        /* ==========================================================================
+           1. TELEMETRIA AO VIVO DO HEADER HUD
+           ========================================================================== */
+        let uptimeSeconds = 14820; // Começa em 04:07:00
+        setInterval(() => {
+            uptimeSeconds++;
+            const hrs = String(Math.floor(uptimeSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((uptimeSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(uptimeSeconds % 60).padStart(2, '0');
+            document.getElementById('hud-uptime').textContent = `${hrs}:${mins}:${secs}`;
+
+            // Oscilação realista de Heap JVM e Latência P99
+            const heap = 138 + Math.floor(Math.random() * 18);
+            const lat = (1.4 + Math.random() * 0.8).toFixed(1);
+            document.getElementById('hud-heap').textContent = `${heap}MB`;
+            document.getElementById('hud-latency').textContent = `${lat}ms`;
+        }, 1000);
+
+        /* ==========================================================================
+           2. MENU MOBILE
+           ========================================================================== */
+        const mobileBtn = document.getElementById('mobile-menu-toggle');
+        const mobileNav = document.getElementById('mobile-nav');
+        mobileBtn.addEventListener('click', () => mobileNav.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileNav.classList.add('hidden'));
+        });
+
+        /* ==========================================================================
+           3. TYPEWRITER NO HERO
+           ========================================================================== */
+        const heroRoles = [
+            "Senn • Engenheiro Back-End & Sistemas",
+            "Arquitetura Java 21 & Concorrência",
+            "Programação Assembly x86-64",
+            "Apps Sob Medida, APIs & CSS"
+        ];
+        let roleIdx = 0, charIdx = 0, deleting = false;
+        const heroTypeEl = document.getElementById('hero-typewriter');
+
+        function runTypewriter() {
+            const current = heroRoles[roleIdx];
+            heroTypeEl.textContent = deleting
+                ? current.substring(0, --charIdx)
+                : current.substring(0, ++charIdx);
+
+            let delay = deleting ? 35 : 70;
+            if (!deleting && charIdx === current.length) {
+                delay = 2000;
+                deleting = true;
+            } else if (deleting && charIdx === 0) {
+                deleting = false;
+                roleIdx = (roleIdx + 1) % heroRoles.length;
+                delay = 350;
+            }
+            setTimeout(runTypewriter, delay);
+        }
+
+        /* ==========================================================================
+           4. TERMINAL CLI INTERATIVO DO HERO
+           ========================================================================== */
+        const cliOutput = document.getElementById('cli-output');
+        const cliForm = document.getElementById('cli-form');
+        const cliInput = document.getElementById('cli-input');
+
+        const cliResponses = {
+            'help': `Comandos disponíveis:<br>
+                     • <span class="text-fuchsia-300">whoami</span> — Perfil profissional de Senn<br>
+                     • <span class="text-fuchsia-300">servicos</span> — Lista de apps e serviços disponíveis para contratação<br>
+                     • <span class="text-fuchsia-300">stack --verbose</span> — Detalhamento de Java, Assembly e CSS<br>
+                     • <span class="text-fuchsia-300">bench --run</span> — Executa micro-benchmark simulado na JVM<br>
+                     • <span class="text-fuchsia-300">regs</span> — Dump atual dos registradores x86-64<br>
+                     • <span class="text-fuchsia-300">clear</span> — Limpa o terminal`,
+            'whoami': `<span class="text-white font-bold">Senn</span> — Engenheiro <span class="text-fuchsia-400 font-semibold">Back-End &amp; Sistemas</span>.<br>
+                       Criador deste ambiente. Especialista em arquiteturas Java concorrentes, otimização em Assembly x86-64 e interfaces técnicas em CSS.`,
+            'servicos': `<span class="text-emerald-400 font-bold">[PORTFÓLIO DE SERVIÇOS - SENN]</span><br>
+                         1. <span class="text-purple-300">APIs &amp; Microsserviços Java</span> (Spring Boot, JWT, Bancos de Dados)<br>
+                         2. <span class="text-fuchsia-300">Bots &amp; Automações</span> (Discord, Telegram, Webhooks, Integrações)<br>
+                         3. <span class="text-cyan-300">Painéis Web &amp; Otimização</span> (Dashboards técnicos &amp; Baixo Nível)`,
+            'stack --verbose': `[1] <span class="text-amber-300 font-bold">JAVA / JVM</span>: Java 21, Virtual Threads, Spring Boot, Off-Heap ByteBuffers, GC Tuning.<br>
+                                [2] <span class="text-fuchsia-300 font-bold">ASSEMBLY</span>: NASM x86-64, SysV ABI, Registradores GPR, Bitwise Hashing, Linux Syscalls.<br>
+                                [3] <span class="text-cyan-300 font-bold">CSS3</span>: @layer architecture, CSS Grid, Custom Properties e GPU Keyframes.`,
+            'stack': `Stack de Senn: <span class="text-amber-300">Java 21</span> • <span class="text-fuchsia-300">Assembly x86-64</span> • <span class="text-cyan-300">CSS3</span>. Use <span class="text-purple-300">stack --verbose</span> para detalhes.`,
+            'bench --run': `<span class="text-cyan-300">[BENCHMARK]</span> Iniciando 100.000 tarefas em VirtualThreads...<br>
+                            <span class="text-emerald-400">[RESULT]</span> Tempo total: 48.2ms | Throughput: 2.07M ops/s | P99: 0.42ms`,
+            'regs': `<span class="text-emerald-300">RAX:</span> 0x000000000000002A  <span class="text-emerald-300">RBX:</span> 0x000000000000000D<br>
+                     <span class="text-emerald-300">RCX:</span> 0x0000000000000001  <span class="text-emerald-300">RSP:</span> 0x00007FFFFFFFE4A0`
+        };
+
+        function runCliCommand(rawCmd) {
+            const cmd = rawCmd.trim().toLowerCase();
+            if (!cmd) return;
+
+            if (cmd === 'clear') {
+                cliOutput.innerHTML = `<div class="text-purple-400/70">[CLEAR] Buffer do terminal limpo. Digite 'help' para comandos.</div>`;
+                return;
+            }
+
+            const cmdLine = document.createElement('div');
+            cmdLine.className = 'pt-1 text-fuchsia-300';
+            cmdLine.innerHTML = `<span class="text-purple-400">$</span> ${escapeHtml(rawCmd)}`;
+            cliOutput.appendChild(cmdLine);
+
+            const resLine = document.createElement('div');
+            resLine.className = 'pl-3 text-purple-100/90 border-l-2 border-purple-500/40';
+            resLine.innerHTML = cliResponses[cmd] || `Comando não reconhecido: <span class="text-rose-400">${escapeHtml(cmd)}</span>. Digite <span class="text-cyan-300">help</span>.`;
+            cliOutput.appendChild(resLine);
+
+            cliOutput.scrollTop = cliOutput.scrollHeight;
+        }
+
+        cliForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            runCliCommand(cliInput.value);
+            cliInput.value = '';
+        });
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        /* ==========================================================================
+           5. IDE MULTI-ARQUIVOS (JAVA 21, ASSEMBLY x86-64, OFF-HEAP & CSS)
+           ========================================================================== */
+        const ideFiles = {
+            javaEngine: {
+                path: 'src/main/java/senn/core/OrderProcessor.java',
+                standard: 'Java 21 LTS • Virtual Threads',
+                desc: 'Processador assíncrono criado por Senn usando Virtual Threads do Java 21, Semáforo de backpressure e operações atômicas lock-free.',
+                raw: `package senn.core.engine;
+
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.LongAdder;
+
+/**
+ * Motor de processamento concorrente - Autor: Senn
+ */
+public final class OrderProcessor implements AutoCloseable {
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final Semaphore backpressure = new Semaphore(512);
+    private final LongAdder processedCount = new LongAdder();
+// ... existing code ... -->
+                highlighted: `<span class="text-fuchsia-400">package</span> senn.core.engine;
+
+<span class="text-fuchsia-400">import</span> java.util.concurrent.*;
+<span class="text-fuchsia-400">import</span> java.util.concurrent.atomic.LongAdder;
+
+<span class="text-purple-400/60 italic">/**
+ * Motor de processamento concorrente - Autor: Senn
+ */</span>
+<span class="text-fuchsia-400">public final class</span> <span class="text-sky-300 font-bold">OrderProcessor</span> <span class="text-fuchsia-400">implements</span> AutoCloseable {
+    <span class="text-fuchsia-400">private final</span> ExecutorService executor = Executors.<span class="text-cyan-300">newVirtualThreadPerTaskExecutor</span>();
+    <span class="text-fuchsia-400">private final</span> Semaphore backpressure = <span class="text-fuchsia-400">new</span> <span class="text-sky-300">Semaphore</span>(<span class="text-amber-300">512</span>);
+    <span class="text-fuchsia-400">private final</span> LongAdder processedCount = <span class="text-fuchsia-400">new</span> <span class="text-sky-300">LongAdder</span>();
+
+    <span class="text-fuchsia-400">public</span> CompletableFuture&lt;String&gt; <span class="text-cyan-300">dispatchAsync</span>(<span class="text-purple-300">long</span> orderId, <span class="text-purple-300">byte</span>[] payload) {
+        <span class="text-fuchsia-400">return</span> CompletableFuture.<span class="text-cyan-300">supplyAsync</span>(() -&gt; {
+            <span class="text-fuchsia-400">try</span> {
+                backpressure.<span class="text-cyan-300">acquire</span>();
+                <span class="text-purple-300">long</span> hash = <span class="text-cyan-300">computeFastChecksum</span>(payload);
+                processedCount.<span class="text-cyan-300">increment</span>();
+                <span class="text-fuchsia-400">return</span> <span class="text-emerald-300">"ACK[id="</span> + orderId + <span class="text-emerald-300">", crc=0x"</span> + Long.<span class="text-cyan-300">toHexString</span>(hash) + <span class="text-emerald-300">"]"</span>;
+            } <span class="text-fuchsia-400">catch</span> (InterruptedException e) {
+                Thread.<span class="text-cyan-300">currentThread</span>().<span class="text-cyan-300">interrupt</span>();
+                <span class="text-fuchsia-400">throw new</span> <span class="text-sky-300">IllegalStateException</span>(<span class="text-emerald-300">"Worker interrupted"</span>, e);
+            } <span class="text-fuchsia-400">finally</span> {
+                backpressure.<span class="text-cyan-300">release</span>();
+            }
+        }, executor);
+    }
+
+    <span class="text-fuchsia-400">private</span> <span class="text-purple-300">long</span> <span class="text-cyan-300">computeFastChecksum</span>(<span class="text-purple-300">byte</span>[] data) {
+        <span class="text-purple-300">long</span> hash = <span class="text-amber-300">0xcbf29ce484222325L</span>;
+        <span class="text-fuchsia-400">for</span> (<span class="text-purple-300">byte</span> b : data) {
+            hash ^= (b &amp; <span class="text-amber-300">0xff</span>);
+            hash *= <span class="text-amber-300">0x100000001b3L</span>;
+        }
+        <span class="text-fuchsia-400">return</span> hash;
+    }
+
+    <span class="text-purple-400">@Override</span>
+    <span class="text-fuchsia-400">public void</span> <span class="text-cyan-300">close</span>() { executor.<span class="text-cyan-300">close</span>(); }
+}`,
+                runSimulation: () => [
+                    `<span class="text-purple-400">[JAVAC]</span> Compilando OrderProcessor.java (target 21)... OK`,
+                    `<span class="text-cyan-300">[LOOM]</span> Criando 1.024 Virtual Threads no ForkJoinPool carrier...`,
+                    `<span class="text-purple-200">[WORKER-14]</span> ACK[id=90412, crc=0xaf63bd4c8601b7df] (0.18ms)`,
+                    `<span class="text-purple-200">[WORKER-88]</span> ACK[id=90413, crc=0x8c219a04e11902aa] (0.21ms)`,
+                    `<span class="text-emerald-400 font-bold">[DONE]</span> 1.024 requisições concluídas | Backpressure: 0 rejeições | P99: 0.44ms`
+                ]
+            },
+            asmHash: {
+                path: 'native/x86_64/fnv1a_hash.asm',
+                standard: 'NASM x86-64 • System V AMD64 ABI',
+                desc: 'Implementação nativa do algoritmo FNV-1a 64-bit em Assembly x86-64 com manipulação direta de registradores e syscall Linux.',
+                raw: `; FNV-1a 64-bit Hash Routine (System V AMD64 ABI)
+; RDI = const uint8_t* buffer | RSI = size_t length
+; Retorno em RAX (uint64_t hash)
+
+section .data
+    FNV_OFFSET dq 0xcbf29ce484222325
+    FNV_PRIME  dq 0x00000100000001b3
+
+section .text
+    global fnv1a_hash64
+
+fnv1a_hash64:
+    mov rax, [rel FNV_OFFSET]   ; Carrega offset inicial em RAX
+    mov r8,  [rel FNV_PRIME]    ; Carrega primo FNV em R8
+    test rsi, rsi               ; Verifica se length == 0
+    jz .done
+
+.loop:
+    movzx rcx, byte [rdi]       ; Lê próximo byte sem extensão de sinal
+    xor rax, rcx                ; hash ^= byte
+    imul rax, r8                ; hash *= FNV_PRIME
+    inc rdi                     ; Avança ponteiro do buffer
+    dec rsi                     ; Decrementa contador
+    jnz .loop                   ; Repete enquanto RSI != 0
+
+.done:
+    ret                         ; Retorna hash de 64 bits em RAX`,
+                highlighted: `<span class="text-purple-400/60 italic">; FNV-1a 64-bit Hash Routine (System V AMD64 ABI)</span>
+<span class="text-purple-400/60 italic">; RDI = const uint8_t* buffer | RSI = size_t length</span>
+<span class="text-purple-400/60 italic">; Retorno em RAX (uint64_t hash)</span>
+
+<span class="text-fuchsia-400">section</span> <span class="text-sky-300">.data</span>
+    FNV_OFFSET <span class="text-purple-300">dq</span> <span class="text-amber-300">0xcbf29ce484222325</span>
+    FNV_PRIME  <span class="text-purple-300">dq</span> <span class="text-amber-300">0x00000100000001b3</span>
+
+<span class="text-fuchsia-400">section</span> <span class="text-sky-300">.text</span>
+    <span class="text-fuchsia-400">global</span> fnv1a_hash64
+
+<span class="text-cyan-300 font-bold">fnv1a_hash64:</span>
+    <span class="text-fuchsia-400">mov</span> <span class="text-amber-300">rax</span>, [rel FNV_OFFSET]   <span class="text-purple-400/60 italic">; Carrega offset inicial em RAX</span>
+    <span class="text-fuchsia-400">mov</span> <span class="text-amber-300">r8</span>,  [rel FNV_PRIME]    <span class="text-purple-400/60 italic">; Carrega primo FNV em R8</span>
+    <span class="text-fuchsia-400">test</span> <span class="text-amber-300">rsi</span>, <span class="text-amber-300">rsi</span>               <span class="text-purple-400/60 italic">; Verifica se length == 0</span>
+    <span class="text-fuchsia-400">jz</span> .done
+
+<span class="text-cyan-300">.loop:</span>
+    <span class="text-fuchsia-400">movzx</span> <span class="text-amber-300">rcx</span>, <span class="text-purple-300">byte</span> [<span class="text-amber-300">rdi</span>]       <span class="text-purple-400/60 italic">; Lê próximo byte sem extensão de sinal</span>
+    <span class="text-fuchsia-400">xor</span> <span class="text-amber-300">rax</span>, <span class="text-amber-300">rcx</span>                <span class="text-purple-400/60 italic">; hash ^= byte</span>
+    <span class="text-fuchsia-400">imul</span> <span class="text-amber-300">rax</span>, <span class="text-amber-300">r8</span>                <span class="text-purple-400/60 italic">; hash *= FNV_PRIME</span>
+    <span class="text-fuchsia-400">inc</span> <span class="text-amber-300">rdi</span>                     <span class="text-purple-400/60 italic">; Avança ponteiro do buffer</span>
+    <span class="text-fuchsia-400">dec</span> <span class="text-amber-300">rsi</span>                     <span class="text-purple-400/60 italic">; Decrementa contador</span>
+    <span class="text-fuchsia-400">jnz</span> .loop                   <span class="text-purple-400/60 italic">; Repete enquanto RSI != 0</span>
+
+<span class="text-cyan-300">.done:</span>
+    <span class="text-fuchsia-400">ret</span>                         <span class="text-purple-400/60 italic">; Retorna hash de 64 bits em RAX</span>`,
+                runSimulation: () => [
+                    `<span class="text-purple-400">[NASM]</span> nasm -f elf64 fnv1a_hash.asm -o fnv1a_hash.o`,
+                    `<span class="text-cyan-300">[CPU]</span> Entrada: RDI="BACKEND_CORE" (RSI=12 bytes)`,
+                    `<span class="text-purple-200">[TRACE]</span> Iteração 12/12: XOR RAX, RCX -> IMUL RAX, R8`,
+                    `<span class="text-amber-300">[REG]</span> RAX = 0xE7C419B820F34A11 | RFLAGS: ZF=1 PF=1`,
+                    `<span class="text-emerald-400 font-bold">[OK]</span> Execução concluída em 18 ciclos de clock (Zero alocação heap)`
+                ]
+            },
+            javaArena: {
+                path: 'src/main/java/memory/OffHeapArena.java',
+                standard: 'Java NIO • Direct ByteBuffer',
+                desc: 'Gerenciador de arena de memória off-heap para evitar pausas de Garbage Collector em sistemas de baixa latência.',
+                raw: `package memory;
+
+import java.nio.ByteBuffer;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public final class OffHeapArena {
+    private final ByteBuffer directArena;
+    private final AtomicInteger writeOffset = new AtomicInteger(0);
+
+    public OffHeapArena(int capacityBytes) {
+        this.directArena = ByteBuffer.allocateDirect(capacityBytes);
+    }
+
+    public int writePacket(byte[] frame) {
+        int pos = writeOffset.getAndAdd(frame.length + 4);
+        if (pos + frame.length + 4 > directArena.capacity()) {
+            throw new BufferOverflowException();
+        }
+        ByteBuffer slice = directArena.duplicate();
+        slice.position(pos);
+        slice.putInt(frame.length);
+        slice.put(frame);
+        return pos;
+    }
+
+    public int allocatedBytes() { return writeOffset.get(); }
+}`,
+                highlighted: `<span class="text-fuchsia-400">package</span> memory;
+
+<span class="text-fuchsia-400">import</span> java.nio.ByteBuffer;
+<span class="text-fuchsia-400">import</span> java.util.concurrent.atomic.AtomicInteger;
+
+<span class="text-fuchsia-400">public final class</span> <span class="text-sky-300 font-bold">OffHeapArena</span> {
+    <span class="text-fuchsia-400">private final</span> ByteBuffer directArena;
+    <span class="text-fuchsia-400">private final</span> AtomicInteger writeOffset = <span class="text-fuchsia-400">new</span> <span class="text-sky-300">AtomicInteger</span>(<span class="text-amber-300">0</span>);
+
+    <span class="text-fuchsia-400">public</span> <span class="text-sky-300">OffHeapArena</span>(<span class="text-purple-300">int</span> capacityBytes) {
+        <span class="text-fuchsia-400">this</span>.directArena = ByteBuffer.<span class="text-cyan-300">allocateDirect</span>(capacityBytes);
+    }
+
+    <span class="text-fuchsia-400">public</span> <span class="text-purple-300">int</span> <span class="text-cyan-300">writePacket</span>(<span class="text-purple-300">byte</span>[] frame) {
+        <span class="text-purple-300">int</span> pos = writeOffset.<span class="text-cyan-300">getAndAdd</span>(frame.length + <span class="text-amber-300">4</span>);
+        <span class="text-fuchsia-400">if</span> (pos + frame.length + <span class="text-amber-300">4</span> &gt; directArena.<span class="text-cyan-300">capacity</span>()) {
+            <span class="text-fuchsia-400">throw new</span> <span class="text-sky-300">BufferOverflowException</span>();
+        }
+        ByteBuffer slice = directArena.<span class="text-cyan-300">duplicate</span>();
+        slice.<span class="text-cyan-300">position</span>(pos);
+        slice.<span class="text-cyan-300">putInt</span>(frame.length);
+        slice.<span class="text-cyan-300">put</span>(frame);
+        <span class="text-fuchsia-400">return</span> pos;
+    }
+
+    <span class="text-fuchsia-400">public</span> <span class="text-purple-300">int</span> <span class="text-cyan-300">allocatedBytes</span>() { <span class="text-fuchsia-400">return</span> writeOffset.<span class="text-cyan-300">get</span>(); }
+}`,
+                runSimulation: () => [
+                    `<span class="text-purple-400">[MEM]</span> Alocando arena nativa via malloc() fora do Heap JVM: 64MB`,
+                    `<span class="text-cyan-300">[WRITE]</span> Frame #1 gravado no offset 0x00000000 (256 bytes)`,
+                    `<span class="text-cyan-300">[WRITE]</span> Frame #2 gravado no offset 0x00000104 (512 bytes)`,
+                    `<span class="text-emerald-400 font-bold">[GC-FREE]</span> 776 bytes alocados em memória nativa | Pausa de GC: 0.00ms`
+                ]
+            },
+            cssGrid: {
+                path: 'ui/styles/telemetry_ui.css',
+                standard: 'CSS3 • @layer & GPU Compositing',
+                desc: 'Arquitetura CSS moderna com camadas isoladas (@layer), variáveis de telemetria e animações compostas na GPU.',
+                raw: `@layer tokens, components, animations;
+
+@layer tokens {
+  :root {
+    --neon-purple: #a855f7;
+    --neon-cyan: #22d3ee;
+    --panel-surface: rgba(13, 7, 25, 0.78);
+  }
+}
+
+@layer animations {
+  @keyframes gpuReactorSpin {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  .telemetry-reactor {
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+    animation: gpuReactorSpin 6s linear infinite;
+    will-change: transform;
+  }
+}`,
+                highlighted: `<span class="text-fuchsia-400">@layer</span> tokens, components, animations;
+
+<span class="text-fuchsia-400">@layer</span> tokens {
+  <span class="text-cyan-300">:root</span> {
+    <span class="text-purple-300">--neon-purple</span>: <span class="text-emerald-300">#a855f7</span>;
+    <span class="text-purple-300">--neon-cyan</span>: <span class="text-emerald-300">#22d3ee</span>;
+    <span class="text-purple-300">--panel-surface</span>: <span class="text-amber-300">rgba(13, 7, 25, 0.78)</span>;
+  }
+}
+
+<span class="text-fuchsia-400">@layer</span> animations {
+  <span class="text-fuchsia-400">@keyframes</span> <span class="text-sky-300">gpuReactorSpin</span> {
+    <span class="text-amber-300">0%</span>   { <span class="text-sky-300">transform</span>: <span class="text-purple-300">rotate</span>(<span class="text-amber-300">0deg</span>) <span class="text-purple-300">scale</span>(<span class="text-amber-300">1</span>); }
+    <span class="text-amber-300">50%</span>  { <span class="text-sky-300">transform</span>: <span class="text-purple-300">rotate</span>(<span class="text-amber-300">180deg</span>) <span class="text-purple-300">scale</span>(<span class="text-amber-300">1.08</span>); }
+    <span class="text-amber-300">100%</span> { <span class="text-sky-300">transform</span>: <span class="text-purple-300">rotate</span>(<span class="text-amber-300">360deg</span>) <span class="text-purple-300">scale</span>(<span class="text-amber-300">1</span>); }
+  }
+
+  <span class="text-fuchsia-400">.telemetry-reactor</span> {
+    <span class="text-sky-300">background</span>: <span class="text-purple-300">linear-gradient</span>(<span class="text-amber-300">135deg</span>, var(--neon-purple), var(--neon-cyan));
+    <span class="text-sky-300">animation</span>: gpuReactorSpin <span class="text-amber-300">6s</span> linear infinite;
+    <span class="text-sky-300">will-change</span>: transform;
+  }
+}`,
+                runSimulation: () => [
+                    `<span class="text-purple-400">[CSSOM]</span> Camadas @layer carregadas: tokens -> components -> animations`,
+                    `<span class="text-cyan-300">[GPU]</span> Propriedade 'transform' promovida para Compositor Layer`,
+                    `<span class="text-emerald-400 font-bold">[RENDER]</span> Reator visual ativo à direita rodando a 60 FPS sem reflow!`
+                ]
+            }
+        };
+
+        let currentIdeKey = 'javaEngine';
+
+        function selectIdeFile(key) {
+            currentIdeKey = key;
+            const file = ideFiles[key];
+
+            // Atualiza botões da sidebar
+            document.querySelectorAll('.ide-file-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-600/25', 'text-white', 'border', 'border-purple-500/40');
+                btn.classList.add('text-purple-300/70');
+            });
+            const activeBtn = document.getElementById(`file-btn-${key}`);
+            activeBtn.classList.remove('text-purple-300/70');
+            activeBtn.classList.add('bg-purple-600/25', 'text-white', 'border', 'border-purple-500/40');
+
+            // Atualiza metadados e código
+            document.getElementById('ide-active-filename').textContent = file.path;
+            document.getElementById('ide-active-standard').textContent = file.standard;
+            document.getElementById('ide-file-desc').textContent = file.desc;
+            document.getElementById('ide-code-content').innerHTML = file.highlighted;
+
+            const lineCount = file.raw.split('\n').length;
+            document.getElementById('ide-lines').innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+
+            // Controla widget visual do CSS
+            const cssOrb = document.getElementById('ide-css-orb');
+            if (key === 'cssGrid') {
+                cssOrb.classList.remove('hidden');
+            } else {
+                cssOrb.classList.add('hidden');
+            }
+
+            executeIdeFile();
+        }
+
+        function executeIdeFile() {
+            const file = ideFiles[currentIdeKey];
+            const consoleEl = document.getElementById('ide-console-output');
+            const timeEl = document.getElementById('runtime-exec-time');
+            const statusEl = document.getElementById('ide-widget-status');
+
+            statusEl.textContent = 'EXECUTANDO...';
+            statusEl.className = 'text-amber-400 font-semibold';
+            consoleEl.innerHTML = `<div class="text-purple-400/70">// Iniciando execução de ${file.path}...</div>`;
+
+            const lines = file.runSimulation();
+            lines.forEach((line, idx) => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.innerHTML = line;
+                    consoleEl.appendChild(div);
+                    consoleEl.scrollTop = consoleEl.scrollHeight;
+
+                    if (idx === lines.length - 1) {
+                        const ms = (1.1 + Math.random() * 2.4).toFixed(2);
+                        timeEl.textContent = `Concluído em ${ms}ms`;
+                        statusEl.textContent = 'SUCESSO (EXIT 0)';
+                        statusEl.className = 'text-emerald-400 font-semibold';
+                    }
+                }, (idx + 1) * 160);
+            });
+        }
+
+        function copyIdeCode() {
+            const raw = ideFiles[currentIdeKey].raw;
+            const ta = document.createElement('textarea');
+            ta.value = raw;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showSystemToast(`Arquivo ${ideFiles[currentIdeKey].path} copiado!`);
+            } catch (e) {
+                showSystemToast('Erro ao copiar código.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* ==========================================================================
+           6. SIMULADOR DE PIPELINE BACK-END & LOAD TEST
+           ========================================================================== */
+        const rpsSlider = document.getElementById('rps-slider');
+        const rpsVal = document.getElementById('rps-val');
+        let totalProcessed = 128450;
+
+        rpsSlider.addEventListener('input', () => {
+            rpsVal.textContent = Number(rpsSlider.value).toLocaleString('pt-BR');
+        });
+
+        function triggerLoadTestBurst() {
+            const rps = Number(rpsSlider.value);
+            const nodes = [1, 2, 3, 4, 5].map(n => document.getElementById(`pipe-node-${n}`));
+
+            // Anima sequência de pacotes pelos nós da arquitetura
+            nodes.forEach((node, index) => {
+                setTimeout(() => {
+                    node.classList.add('node-active');
+                    setTimeout(() => node.classList.remove('node-active'), 380);
+                }, index * 140);
+            });
+
+            // Atualiza métricas realistas baseadas na carga selecionada
+            totalProcessed += rps;
+            document.getElementById('metric-total-req').textContent = totalProcessed.toLocaleString('pt-BR');
+
+            const hitRatio = (92 + Math.random() * 6.5).toFixed(1);
+            document.getElementById('metric-cache-hit').textContent = `${hitRatio}%`;
+
+            const p95 = (1.2 + (rps / 10000) * 4.3 + Math.random() * 0.6).toFixed(1);
+            document.getElementById('metric-p95').textContent = `${p95} ms`;
+
+            const cbEl = document.getElementById('metric-cb');
+            if (rps >= 9000) {
+                cbEl.textContent = 'THROTTLING (BACKPRESSURE)';
+                cbEl.className = 'text-sm sm:text-base text-amber-400 font-bold';
+            } else {
+                cbEl.textContent = 'CLOSED (OK)';
+                cbEl.className = 'text-lg sm:text-xl text-fuchsia-400';
+            }
+
+            showSystemToast(`Rajada de ${rps.toLocaleString('pt-BR')} req/s processada pelo Worker Pool!`);
+        }
+
+        /* ==========================================================================
+           7. LABORATÓRIO INTERATIVO DE REGISTRADORES x86-64
+           ========================================================================== */
+        let cpuOpCounter = 1;
+
+        function execCpuInstruction(opcode) {
+            const op1 = Math.max(0, Math.min(65535, parseInt(document.getElementById('asm-op1').value, 10) || 0));
+            const op2 = Math.max(0, Math.min(65535, parseInt(document.getElementById('asm-op2').value, 10) || 0));
+            let result = 0;
+            let carry = 0;
+            let instText = '';
+            let explainText = '';
+
+            switch (opcode) {
+                case 'ADD':
+                    result = (op1 + op2) >>> 0;
+                    carry = (op1 + op2) > 0xFFFF ? 1 : 0;
+                    instText = `ADD RAX, RBX  ; ${op1} + ${op2}`;
+                    explainText = `Soma aritmética diretamente nos registradores de 64 bits sem acesso à memória RAM.`;
+                    break;
+                case 'XOR':
+                    result = (op1 ^ op2) >>> 0;
+                    instText = `XOR RAX, RBX  ; ${op1} ^ ${op2}`;
+                    explainText = `OU-Exclusivo bit a bit: base para criptografia, checksums rápidos e zerar registradores (XOR RAX, RAX).`;
+                    break;
+                case 'SHL':
+                    const shift = op2 & 0x0F;
+                    result = (op1 << shift) >>> 0;
+                    instText = `SHL RAX, ${shift}    ; Deslocamento lógico à esquerda`;
+                    explainText = `Desloca os bits de RAX ${shift} posições à esquerda (equivalente a multiplicar por 2^${shift} em 1 ciclo de clock).`;
+                    break;
+                case 'IMUL':
+                    result = Math.imul(op1, op2) >>> 0;
+                    instText = `IMUL RAX, RBX ; ${op1} * ${op2}`;
+                    explainText = `Multiplicação inteira com sinal executada na unidade aritmética do processador.`;
+                    break;
+            }
+
+            cpuOpCounter++;
+            const hexRax = '0x' + result.toString(16).toUpperCase().padStart(16, '0');
+            const hexRbx = '0x' + op2.toString(16).toUpperCase().padStart(16, '0');
+            const hexRcx = '0x' + cpuOpCounter.toString(16).toUpperCase().padStart(16, '0');
+            const binLow16 = (result & 0xFFFF).toString(2).padStart(16, '0').replace(/(.{8})/, '$1 ');
+
+            document.getElementById('reg-rax-dec').textContent = `DEC: ${result}`;
+            document.getElementById('reg-rax-hex').textContent = hexRax;
+            document.getElementById('reg-rax-bin').textContent = `BIN (16-bit low): ${binLow16}`;
+
+            document.getElementById('reg-rbx-dec').textContent = `DEC: ${op2}`;
+            document.getElementById('reg-rbx-hex').textContent = hexRbx;
+            document.getElementById('reg-rbx-bin').textContent = `BIN (16-bit low): ${(op2 & 0xFFFF).toString(2).padStart(16, '0').replace(/(.{8})/, '$1 ')}`;
+
+            document.getElementById('reg-rcx-dec').textContent = `OPS: ${cpuOpCounter}`;
+            document.getElementById('reg-rcx-hex').textContent = hexRcx;
+
+            document.getElementById('asm-last-inst').textContent = instText;
+            document.getElementById('asm-inst-explain').textContent = explainText;
+
+            // Atualiza RFLAGS
+            const zf = result === 0 ? 1 : 0;
+            const parity = ((result & 0xFF).toString(2).split('1').length - 1) % 2 === 0 ? 1 : 0;
+            document.getElementById('flag-zf').textContent = `ZF=${zf} (Zero)`;
+            document.getElementById('flag-pf').textContent = `PF=${parity} (Parity)`;
+            document.getElementById('flag-cf').textContent = `CF=${carry} (Carry)`;
+        }
+
+        /* ==========================================================================
+           8. CANVAS DE REDE DISTRIBUÍDA & PACOTES TRAFEGANDO
+           ========================================================================== */
+        const netCanvas = document.getElementById('network-canvas');
+        const netCtx = netCanvas.getContext('2d');
+        let nodes = [];
+        let packets = [];
+        let highTrafficMode = false;
+        const pointer = { x: null, y: null };
+
+        function togglePacketBoost() {
+            highTrafficMode = !highTrafficMode;
+            const btn = document.getElementById('boost-net-btn');
+            btn.textContent = highTrafficMode ? 'Tráfego Rede: TURBO ⚡' : 'Tráfego Rede: Normal';
+            btn.classList.toggle('border-fuchsia-400', highTrafficMode);
+            showSystemToast(highTrafficMode ? 'Taxa de pacotes na topologia aumentada!' : 'Taxa de pacotes normalizada.');
+        }
+
+        function setupNetworkCanvas() {
+            netCanvas.width = window.innerWidth;
+            netCanvas.height = window.innerHeight;
+            nodes = [];
+            packets = [];
+            const count = Math.min(Math.floor((netCanvas.width * netCanvas.height) / 22000), 60);
+            for (let i = 0; i < count; i++) {
+                nodes.push({
+                    x: Math.random() * netCanvas.width,
+                    y: Math.random() * netCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    r: Math.random() * 1.8 + 1.2
+                });
+            }
+        }
+
+        window.addEventListener('resize', setupNetworkCanvas);
+        window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+
+        function renderNetworkLoop() {
+            netCtx.clearRect(0, 0, netCanvas.width, netCanvas.height);
+
+            for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                n.x += n.vx * (highTrafficMode ? 1.8 : 1);
+                n.y += n.vy * (highTrafficMode ? 1.8 : 1);
+
+                if (n.x < 0 || n.x > netCanvas.width) n.vx *= -1;
+                if (n.y < 0 || n.y > netCanvas.height) n.vy *= -1;
+
+                netCtx.beginPath();
+                netCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                netCtx.fillStyle = 'rgba(168, 85, 247, 0.75)';
+                netCtx.fill();
+
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const n2 = nodes[j];
+                    const dist = Math.hypot(n.x - n2.x, n.y - n2.y);
+                    if (dist < 135) {
+                        netCtx.beginPath();
+                        netCtx.strokeStyle = `rgba(139, 92, 246, ${0.16 * (1 - dist / 135)})`;
+                        netCtx.lineWidth = 0.8;
+                        netCtx.moveTo(n.x, n.y);
+                        netCtx.lineTo(n2.x, n2.y);
+                        netCtx.stroke();
+
+                        // Dispara pacote luminoso ocasional entre nós conectados
+                        const spawnChance = highTrafficMode ? 0.004 : 0.0008;
+                        if (packets.length < 35 && Math.random() < spawnChance) {
+                            packets.push({ from: n, to: n2, progress: 0, speed: highTrafficMode ? 0.035 : 0.018 });
+                        }
+                    }
+                }
+
+                if (pointer.x !== null) {
+                    const pDist = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+                    if (pDist < 140) {
+                        netCtx.beginPath();
+                        netCtx.strokeStyle = `rgba(217, 70, 239, ${0.35 * (1 - pDist / 140)})`;
+                        netCtx.lineWidth = 1;
+                        netCtx.moveTo(n.x, n.y);
+                        netCtx.lineTo(pointer.x, pointer.y);
+                        netCtx.stroke();
+                    }
+                }
+            }
+
+            // Desenha pacotes de dados trafegando nas arestas
+            for (let k = packets.length - 1; k >= 0; k--) {
+                const pkt = packets[k];
+                pkt.progress += pkt.speed;
+                if (pkt.progress >= 1) {
+                    packets.splice(k, 1);
+                    continue;
+                }
+                const px = pkt.from.x + (pkt.to.x - pkt.from.x) * pkt.progress;
+                const py = pkt.from.y + (pkt.to.y - pkt.from.y) * pkt.progress;
+                netCtx.beginPath();
+                netCtx.arc(px, py, 2.2, 0, Math.PI * 2);
+                netCtx.fillStyle = '#22d3ee';
+                netCtx.fill();
+            }
+
+            requestAnimationFrame(renderNetworkLoop);
+        }
+
+        /* ==========================================================================
+           9. SCROLL REVEAL & UTILITÁRIOS (TOAST / CLIPBOARD)
+           ========================================================================== */
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        let toastTimer;
+        function showSystemToast(msg) {
+            const toast = document.getElementById('sys-toast');
+            document.getElementById('sys-toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 2800);
+        }
+
+        function copyContactInfo(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showSystemToast(`Copiado: ${text}`);
+            } catch (e) {
+                showSystemToast('Não foi possível copiar.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function solicitarServico(servicoNome) {
+            const msg = `Olá Senn! Vi seu portfólio na bio e tenho interesse no serviço: ${servicoNome}`;
+            copyContactInfo(msg);
+            showSystemToast(`Mensagem pronta copiada! Cole no Discord/E-mail de Senn.`);
+        }
+        /* ==========================================================================
+           10. BOOT DO SISTEMA AO CARREGAR A JANELA
+           ========================================================================== */
+        window.onload = function () {
+            setupNetworkCanvas();
+            renderNetworkLoop();
+            runTypewriter();
+            selectIdeFile('javaEngine');
+        };
+    </script>
+</body>
+</html>
